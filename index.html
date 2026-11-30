@@ -48,6 +48,18 @@ window.__lion = (function(){
 })();
 </script>
 <script>
+/* 右下角的小狮子男孩：原图豆沙玫瑰色，去白底后作为前景点缀 */
+window.__corner = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'lionboy.png';
+  return st;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -469,7 +481,21 @@ window.__lion = (function(){
     ctx.globalCompositeOperation = 'source-over';
 
     drawSnow();
+    drawCorner();
     drawText();
+  }
+
+  /* 右下角的小狮子男孩 */
+  function drawCorner(){
+    var st = window.__corner;
+    if (!st || !st.ready) return;
+    var h = SRC_H * 0.158, w = h * st.w / st.h;
+    var x = SRC_W * 0.985 - w, y = SRC_H * 0.885 - h;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(st.img, ox + x * scale, oy + y * scale, w * scale, h * scale);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   function drawSnow(){
