@@ -326,6 +326,8 @@ window.__corner = (function(){
 
     glow.width = Math.max(1, Math.round(bw / 4));
     glow.height = Math.max(1, Math.round(bh / 4));
+
+    if (typeof buildArtMask === 'function' && artMask) buildArtMask();
   }
 
   /* ============ 投影（与 project_point 相同） ============ */
@@ -434,18 +436,49 @@ window.__corner = (function(){
     }
   }
 
+  /* 水印图层：先画到离屏画布，再用径向渐变把中间擦淡，最后叠回主画布 */
+  var artCv = document.createElement('canvas');
+  var artX = artCv.getContext('2d');
+  var artMask = null;
+
+  function buildArtMask(){
+    artCv.width = cv.width; artCv.height = cv.height;
+    artX = artCv.getContext('2d');
+    var cx = cv.width / 2, cy = cv.height * 0.56;
+    var r = Math.max(cv.width, cv.height) * 0.52;
+    var g = artX.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0.00, 'rgba(0,0,0,0.80)');   /* 中间擦得最狠 → 更透 */
+    g.addColorStop(0.32, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.62, 'rgba(0,0,0,0.22)');
+    g.addColorStop(1.00, 'rgba(0,0,0,0)');      /* 边缘保持原亮度 */
+    artMask = g;
+  }
+
   function drawArt(){
     var st = window.__art;
     if (!st || !st.key || !st.box) return;
+    if (!artMask) buildArtMask();
     var b = st.box;
     var k = Math.min((SRC_W * 0.98) / b.w, (SRC_H * 1.06) / b.h);
     var w = b.w * k, h = b.h * k;
     var x = (SRC_W - w) / 2;
     var y = SRC_H * 0.50 - h / 2;
+
+    /* 离屏：画水印 → 径向擦除中心 */
+    artX.globalCompositeOperation = 'source-over';
+    artX.globalAlpha = 1;
+    artX.setTransform(dpr, 0, 0, dpr, 0, 0);
+    artX.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+    artX.drawImage(st.key, b.x, b.y, b.w, b.h,
+                   ox + x * scale, oy + y * scale, w * scale, h * scale);
+    artX.globalCompositeOperation = 'destination-out';
+    artX.fillStyle = artMask;
+    artX.fillRect(0, 0, cv.width / dpr, cv.height / dpr);
+
+    /* 叠回主画布（发光） */
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.42;
-    ctx.drawImage(st.key, b.x, b.y, b.w, b.h,
-                  ox + x * scale, oy + y * scale, w * scale, h * scale);
+    ctx.globalAlpha = 0.46;
+    ctx.drawImage(artCv, 0, 0, cv.width / dpr, cv.height / dpr);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
