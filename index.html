@@ -309,6 +309,8 @@ window.__sword = (function(){
 
   var buf = document.createElement('canvas');
   var bctx, img, data, bw = SRC_W, bh = SRC_H;
+  var pCv = document.createElement('canvas');
+  var pctx = pCv.getContext('2d');
   var glow = document.createElement('canvas');
   var gctx = glow.getContext('2d');
 
@@ -335,6 +337,8 @@ window.__sword = (function(){
     bctx = buf.getContext('2d');
     img = bctx.createImageData(bw, bh);
     data = img.data;
+    pCv.width = bw;
+    pCv.height = bh;
 
     glow.width = Math.max(1, Math.round(bw / 4));
     glow.height = Math.max(1, Math.round(bh / 4));
@@ -374,9 +378,9 @@ window.__sword = (function(){
     bctx.globalCompositeOperation = 'source-over';
   }
 
-  /* 树中间的王冠之剑：正面固定，竖直立在树的轴心位置。
-     画在主画布、泛光之后，避免被暖光洗白 */
-  var SWORD_Y = 5.7, SWORD_H = 9.2;
+  /* 树中间的皇冠之剑：整幅图竖立，顶端王冠与树顶小狮子齐平；
+     画在粒子下层，粒子压在上面 → 不抢眼，像长在树里 */
+  var SWORD_TOP = 12.22, SWORD_H = 11.6, SWORD_Y = SWORD_TOP - SWORD_H / 2;
   function drawSword(){
     var st = window.__sword;
     if (!st || !st.ready) return;
@@ -384,22 +388,14 @@ window.__sword = (function(){
     var zp = SWORD_Y * sinP + CAM_DIST;
     if (zp <= 0.1) return;
     var f = focal / zp;
-    var cx = ox + (SRC_W / 2) * scale;
-    var cy = oy + (SRC_H / 2 - yp * f) * scale;
-    var hpx = SWORD_H * f * scale;
+    var cx = halfW * kx;
+    var cy = (halfH - yp * f) * kx;
+    var hpx = SWORD_H * f * kx;
     var wpx = hpx * st.w / st.h;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.shadowColor = 'rgba(0,0,0,0.9)';
-    ctx.shadowBlur = 16;
-    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'rgba(0,0,0,0)';
-    /* 叠一层微光，让它在黄色粒子堆里不至于太闷 */
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.22;
-    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
-    ctx.globalAlpha = 1;
+    bctx.globalCompositeOperation = 'source-over';
+    bctx.globalAlpha = 0.9;
+    bctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
+    bctx.globalAlpha = 1;
   }
 
   function drawPoints(arr, n, cosA, sinA, replace){
@@ -531,7 +527,16 @@ window.__sword = (function(){
     /* 金色装饰球：盖在树点上，所以用覆盖写入 */
     drawPoints(PG, NG, Math.cos(angle), Math.sin(angle), true);
 
-    bctx.putImageData(img, 0, 0);
+    /* 粒子先存到独立图层，方便把剑垫在它下面 */
+    pctx.putImageData(img, 0, 0);
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.globalCompositeOperation = 'source-over';
+    bctx.globalAlpha = 1;
+    bctx.clearRect(0, 0, bw, bh);
+    drawSword();
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.drawImage(pCv, 0, 0);
+    bctx.globalCompositeOperation = 'source-over';
     drawLion();
 
     /* 合成：先清黑，再 1:1 贴回 */
@@ -539,7 +544,6 @@ window.__sword = (function(){
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, cv.width, cv.height);
-    drawArt();
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(buf, ox, oy, SRC_W * scale, SRC_H * scale);
 
@@ -553,7 +557,6 @@ window.__sword = (function(){
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
-    drawSword();
     drawSnow();
     drawCorner();
     drawText();
