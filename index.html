@@ -60,6 +60,18 @@ window.__corner = (function(){
 })();
 </script>
 <script>
+/* 树中间的王冠之剑（原图自带透明底，裁边后直接用） */
+window.__sword = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'sword.png';
+  return st;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -362,6 +374,34 @@ window.__corner = (function(){
     bctx.globalCompositeOperation = 'source-over';
   }
 
+  /* 树中间的王冠之剑：正面固定，竖直立在树的轴心位置。
+     画在主画布、泛光之后，避免被暖光洗白 */
+  var SWORD_Y = 5.7, SWORD_H = 9.2;
+  function drawSword(){
+    var st = window.__sword;
+    if (!st || !st.ready) return;
+    var yp = SWORD_Y * cosP - CAM_HEIGHT;
+    var zp = SWORD_Y * sinP + CAM_DIST;
+    if (zp <= 0.1) return;
+    var f = focal / zp;
+    var cx = ox + (SRC_W / 2) * scale;
+    var cy = oy + (SRC_H / 2 - yp * f) * scale;
+    var hpx = SWORD_H * f * scale;
+    var wpx = hpx * st.w / st.h;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 16;
+    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    /* 叠一层微光，让它在黄色粒子堆里不至于太闷 */
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.22;
+    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
+    ctx.globalAlpha = 1;
+  }
+
   function drawPoints(arr, n, cosA, sinA, replace){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
@@ -513,6 +553,7 @@ window.__corner = (function(){
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
+    drawSword();
     drawSnow();
     drawCorner();
     drawText();
