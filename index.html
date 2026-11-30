@@ -491,8 +491,11 @@ window.__corner = (function(){
     if (!st || !st.ready) return;
     /* 注意：ctx 已按 dpr 做过 setTransform，所以这里要用 CSS 像素坐标 */
     var W = window.innerWidth, H = window.innerHeight;
-    var h = H * 0.172, w = h * st.w / st.h;
-    var x = W * 0.905 - w, y = H * 0.845 - h;
+    var sc = Math.min(W / SRC_W, H / SRC_H);
+    var offY = (H - SRC_H * sc) / 2;
+    var textTop = offY + 0.085 * SRC_H * sc;      /* "Merry Christmas" 第一行的顶部 */
+    var h = H * 0.145, w = h * st.w / st.h;
+    var x = W * 0.945 - w, y = textTop - h * 0.05;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 1;
     ctx.drawImage(st.img, x, y, w, h);
