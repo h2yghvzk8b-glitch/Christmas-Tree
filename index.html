@@ -31,7 +31,7 @@
   var TREE_POINTS   = 50000;
   var GROUND_POINTS = 4000;
   var STAR_POINTS   = 1200;
-  var HEART_POINTS  = 1000;
+  var FOX_POINTS    = 2400;
   var SNOW2D_POINTS = 10;
 
   var CAM_DIST    = 13;
@@ -115,34 +115,99 @@
     return pts;
   }
 
-  function genHeartPoints(){
+  /* ============ 树顶：3D 狐狸头（多边形剪影 + 轮廓描边 + 内部填充） ============ */
+  function genFoxPoints(){
     var pts = [];
-    var scale = 0.9;
-    var topY = TREE_HEIGHT + 0.05;
-    var guard = 0;
-    while (pts.length / 6 < HEART_POINTS && guard < HEART_POINTS * 40){
-      guard++;
-      var x = rand(-1.3, 1.3);
-      var y = rand(-1.4, 1.4);
-      var f = Math.pow(x * x + y * y - 1, 3) - x * x * (y * y * y);
-      if (f <= 0){
-        var wx = x * scale * 0.8;
-        var wy = topY + (y + 1) * scale * 0.5;
-        var wz = rand(-0.18, 0.18);
-        var dist = Math.sqrt(x * x + y * y);
-        var factor = Math.max(0.35, 1.15 - 0.5 * dist);
-        /* 冰蓝爱心：中心偏冷白，边缘偏青蓝 */
-        var r2 = Math.floor(70 * factor + 96);
-        var g = Math.floor(58 * factor + 186);
-        var b = 255;
-        pts.push(wx, wy, wz, r2, g, b);
+    var topY = TREE_HEIGHT;
+    var s = 2.0;
+
+    /* 狐狸脸轮廓（局部坐标，y 向上）：左颊 → 左大耳 → 额头 → 右大耳 → 右颊 → 下颌 → 吻尖 */
+    var FACE = [
+      [-0.47, 0.00], [-0.41, 0.18], [-0.28, 0.80], [-0.11, 0.26],
+      [ 0.00, 0.34],
+      [ 0.11, 0.26], [ 0.28, 0.80], [ 0.41, 0.18], [ 0.47, 0.00],
+      [ 0.24, -0.24], [ 0.09, -0.33], [ 0.00, -0.56],
+      [-0.09, -0.33], [-0.24, -0.24]
+    ];
+    /* 白色吻部（覆盖在脸上） */
+    var MUZ = [-0.15, -0.18, 0.15, -0.18, 0.00, -0.58];
+
+    function inPoly(px, py, poly){
+      var inside = false;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++){
+        var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
       }
+      return inside;
+    }
+
+    function inTri(px, py, t){
+      var d1 = (px - t[2]) * (t[1] - t[3]) - (t[0] - t[2]) * (py - t[1]);
+      var d2 = (px - t[4]) * (t[3] - t[5]) - (t[2] - t[4]) * (py - t[3]);
+      var d3 = (px - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (py - t[5]);
+      var neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      var pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(neg && pos);
+    }
+
+    function put(x, y, cr, cg, cb){
+      pts.push(x * s, topY + (y + 0.40) * s, rand(-0.10, 0.10), cr, cg, cb);
+    }
+
+    function edge(x1, y1, x2, y2, n, cr, cg, cb){
+      for (var i = 0; i < n; i++){
+        var t = (i + Math.random() * 0.3) / n;
+        put(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, cr, cg, cb);
+      }
+    }
+
+    /* 描边：把整张脸的边勾出来 */
+    for (var e = 0; e < FACE.length; e++){
+      var a = FACE[e], b = FACE[(e + 1) % FACE.length];
+      edge(a[0], a[1], b[0], b[1], 16, 236, 250, 255);
+    }
+    /* 吻部描边（更白） */
+    edge(MUZ[0], MUZ[1], MUZ[2], MUZ[3], 14, 246, 252, 255);
+    edge(MUZ[2], MUZ[3], MUZ[4], MUZ[5], 18, 246, 252, 255);
+    edge(MUZ[4], MUZ[5], MUZ[0], MUZ[1], 18, 246, 252, 255);
+
+    /* 内部填充 */
+    var eyeX = 0.185, eyeY = 0.01, eyeR = 0.062;
+    var guard = 0;
+    while (pts.length / 6 < FOX_POINTS && guard < FOX_POINTS * 26){
+      guard++;
+      var x = rand(-0.50, 0.50);
+      var y = rand(-0.70, 0.82);
+
+      if (!inPoly(x, y, FACE)) continue;
+
+      /* 眼窝留空 → 深色眼睛 */
+      var edx = Math.abs(x) - eyeX;
+      if ((edx * edx + (y - eyeY) * (y - eyeY)) < eyeR * eyeR) continue;
+
+      var cr, cg, cb;
+      if (inTri(x, y, MUZ)){
+        cr = 214; cg = 242; cb = 255;                      /* 白色吻部 */
+      } else if (y < -0.16 && Math.abs(x) < 0.30){
+        cr = 196; cg = 232; cb = 255;                      /* 下颌白毛 */
+      } else if (y > 0.44){
+        cr = 96; cg = 138; cb = 196;                       /* 耳尖压深 */
+      } else if (y > 0.20 && Math.abs(Math.abs(x) - 0.20) < 0.09){
+        cr = 198; cg = 234; cb = 255;                      /* 耳内侧亮 */
+      } else {
+        cr = Math.floor(rand(112, 158));
+        cg = Math.floor(rand(184, 222));
+        cb = 255;                                          /* 冰蓝脸颊 */
+      }
+      put(x, y, cr, cg, cb);
     }
     return pts;
   }
 
-  var P = [].concat(genTreePoints(), genGroundPoints(), genStarPoints(), genHeartPoints());
+  var P = [].concat(genTreePoints(), genGroundPoints(), genStarPoints());
   var N = P.length / 6;
+  var PF = genFoxPoints();
+  var NF = PF.length / 6;
 
   /* ============ 前景雪花 ============ */
   function newFlake(){
@@ -196,13 +261,11 @@
   var focal = SRC_H * 0.63;
   var halfW = SRC_W / 2, halfH = SRC_H / 2;
 
-  function render(){
-    data.fill(0);
-    var cosA = Math.cos(angle), sinA = Math.sin(angle);
+  function drawPoints(arr, n, cosA, sinA){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
-    for (i = 0, j = 0; i < N; i++, j += 6){
-      x = P[j]; y = P[j + 1]; z = P[j + 2];
+    for (i = 0, j = 0; i < n; i++, j += 6){
+      x = arr[j]; y = arr[j + 1]; z = arr[j + 2];
       xz = x * cosA - z * sinA;
       zz = x * sinA + z * cosA;
       yp = y * cosP - zz * sinP;
@@ -220,7 +283,7 @@
       if (s < 1) s = 1;
       if (s > 3) s = 3;
 
-      r = P[j + 3]; g = P[j + 4]; b = P[j + 5];
+      r = arr[j + 3]; g = arr[j + 4]; b = arr[j + 5];
       dim = 0.78 + 0.22 * Math.min(1, 12 / zp);
 
       var x0 = (sx - ((s - 1) >> 1)) | 0;
@@ -265,6 +328,14 @@
         }
       }
     }
+  }
+
+  function render(){
+    data.fill(0);
+    /* 树、地面、空中星点：跟着场景一起转 */
+    drawPoints(P, N, Math.cos(angle), Math.sin(angle));
+    /* 树顶狐狸头：薄片结构，固定正面朝外，否则转到侧面会变成一条线 */
+    drawPoints(PF, NF, 1, 0);
 
     bctx.putImageData(img, 0, 0);
 
