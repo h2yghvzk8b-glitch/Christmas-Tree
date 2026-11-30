@@ -566,7 +566,13 @@ window.__corner = (function(){
     var tx = ox + 40 * scale;
     var ty = oy + 0.085 * SRC_H * scale;
     ctx.fillText('Merry Christmas', tx, ty);
-    ctx.fillText('1942', tx, ty + fs * 1.24);
+
+    /* 中文祝福：用楷体系，不用斜体，避免变形 */
+    var fs2 = 23 * scale;
+    ctx.font = '400 ' + fs2 + 'px "STKaiti","KaiTi","Kaiti SC","Songti SC","Microsoft YaHei",serif';
+    var fy = ty + fs * 1.15;
+    ctx.fillText('左甜甜要幸福呀(⸝⸝ì _ í⸝⸝）\\', tx, fy);
+    ctx.fillText('等到风雨停歇，就是我们快要见面的时候', tx, fy + fs2 * 1.55);
     ctx.textAlign = 'left';
   }
 
