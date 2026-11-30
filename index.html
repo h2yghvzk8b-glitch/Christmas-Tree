@@ -21,36 +21,16 @@
 <canvas id="cv"></canvas>
 <div class="credit">port of <a href="https://github.com/ZekangLi-Zico/Christmas-Tree" target="_blank" rel="noopener">ZekangLi-Zico / Christmas-Tree</a></div>
 <script>
-/* 背景水印：把那张手绘图（Sariel 字样 + 狐狸线条）去白底后当作背景层，颜色保持原图的青绿 */
+/* 背景水印：粉红色的天秤 · 玫瑰 · Libra 徽记（已预处理为透明底、统一粉红） */
 window.__art = (function(){
   var artImg = new Image();
   var state = {img: artImg, key: null, box: null};
   artImg.onload = function(){
     var aw = artImg.naturalWidth, ah = artImg.naturalHeight;
-    var c = document.createElement('canvas');
-    c.width = aw; c.height = ah;
-    var g = c.getContext('2d');
-    g.drawImage(artImg, 0, 0);
-    var imgData = g.getImageData(0, 0, aw, ah);
-    var d = imgData.data;
-    var minX = aw, minY = ah, maxX = -1, maxY = -1;
-    for (var i = 0; i < d.length; i += 4){
-      var m = Math.min(d[i], d[i + 1], d[i + 2]);
-      var a = Math.round(Math.max(0, Math.min(255, (250 - m) * 1.4)));
-      if (a <= 8){ d[i + 3] = 0; continue; }
-      d[i + 3] = a;
-      var p = i >> 2;
-      var px = p % aw, py = p / aw | 0;
-      if (px < minX) minX = px;
-      if (px > maxX) maxX = px;
-      if (py < minY) minY = py;
-      if (py > maxY) maxY = py;
-    }
-    g.putImageData(imgData, 0, 0);
-    state.key = c;
-    state.box = {x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1};
+    state.key = artImg;
+    state.box = {x: 0, y: 0, w: aw, h: ah};
   };
-  artImg.src = 'sariel.jpg';
+  artImg.src = 'libra_bg.png';
   return state;
 })();
 </script>
@@ -446,13 +426,12 @@ window.__lion = (function(){
     var st = window.__art;
     if (!st || !st.key || !st.box) return;
     var b = st.box;
-    var w = SRC_W * 0.92;
-    var k = w / b.w;
-    var h = b.h * k;
+    var k = Math.min((SRC_W * 0.74) / b.w, (SRC_H * 0.86) / b.h);
+    var w = b.w * k, h = b.h * k;
     var x = (SRC_W - w) / 2;
-    var y = SRC_H * 0.54 - h / 2;
+    var y = SRC_H * 0.50 - h / 2;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.82;
+    ctx.globalAlpha = 0.66;
     ctx.drawImage(st.key, b.x, b.y, b.w, b.h,
                   ox + x * scale, oy + y * scale, w * scale, h * scale);
     ctx.globalAlpha = 1;
