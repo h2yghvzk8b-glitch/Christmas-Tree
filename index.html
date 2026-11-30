@@ -98,12 +98,12 @@ window.__art = (function(){
 
       mb = 1 - Math.abs(h - 0.55) * 1.5;
       if (mb < 0.15) mb = 0.15;
-      /* 冰蓝白：蓝通道拉满、绿次之、红压低 → 冷白光 */
-      cg = Math.min(255, 200 + Math.floor(48 * mb) + Math.floor(rand(-12, 16)));
-      cb = Math.min(255, 238 + Math.floor(14 * mb) + Math.floor(rand(-8, 10)));
-      var cr = Math.min(255, 148 + Math.floor(34 * mb) + Math.floor(rand(-10, 24)));
-      if (Math.random() < 0.08){          /* 点缀更亮的冷白小灯 */
-        cr = 228; cg = 246; cb = 255;
+      /* 圣诞红：红通道拉满、绿蓝压低 → 暖红火星 */
+      cg = Math.min(255, 44 + Math.floor(24 * mb) + Math.floor(rand(-12, 14)));
+      cb = Math.min(255, 34 + Math.floor(18 * mb) + Math.floor(rand(-10, 12)));
+      var cr = Math.min(255, 238 + Math.floor(17 * mb) + Math.floor(rand(-14, 14)));
+      if (Math.random() < 0.08){          /* 点缀更亮的暖白小灯 */
+        cr = 255; cg = 226; cb = 198;
       }
       pts.push(x, y, z, cr, cg, cb);
     }
@@ -120,7 +120,7 @@ window.__art = (function(){
       angle = Math.random() * TAU;
       x = Math.cos(angle) * r + rand(-0.08, 0.08);
       z = Math.sin(angle) * r + rand(-0.08, 0.08);
-      pts.push(x, y, z, Math.floor(rand(132, 178)), Math.floor(rand(198, 238)), Math.floor(rand(232, 256)));
+      pts.push(x, y, z, Math.floor(rand(200, 244)), Math.floor(rand(44, 82)), Math.floor(rand(34, 70)));
     }
     return pts;
   }
