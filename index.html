@@ -537,7 +537,8 @@ window.__sword = (function(){
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
-    drawLion();
+
+    /* 树顶小狮子已按需求移除 */
 
     /* 合成：先清黑，再 1:1 贴回 */
     ctx.globalCompositeOperation = 'source-over';
