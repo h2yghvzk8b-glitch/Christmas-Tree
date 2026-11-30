@@ -485,15 +485,17 @@ window.__corner = (function(){
     drawText();
   }
 
-  /* 右下角的小狮子男孩 */
+  /* 右下角的小狮子男孩（直接画在画布坐标里，位置偏右下） */
   function drawCorner(){
     var st = window.__corner;
     if (!st || !st.ready) return;
-    var h = SRC_H * 0.158, w = h * st.w / st.h;
-    var x = SRC_W * 0.985 - w, y = SRC_H * 0.885 - h;
+    /* 注意：ctx 已按 dpr 做过 setTransform，所以这里要用 CSS 像素坐标 */
+    var W = window.innerWidth, H = window.innerHeight;
+    var h = H * 0.205, w = h * st.w / st.h;
+    var x = W * 0.905 - w, y = H * 0.915 - h;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 1;
-    ctx.drawImage(st.img, ox + x * scale, oy + y * scale, w * scale, h * scale);
+    ctx.drawImage(st.img, x, y, w, h);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
