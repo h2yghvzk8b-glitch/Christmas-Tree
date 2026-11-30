@@ -380,7 +380,8 @@ window.__sword = (function(){
 
   /* 树中间的皇冠之剑：整幅图竖立，顶端王冠与树顶小狮子齐平；
      画在粒子下层，粒子压在上面 → 不抢眼，像长在树里 */
-  var SWORD_TOP = 12.65, SWORD_H = 11.4, SWORD_Y = SWORD_TOP - SWORD_H / 2;
+  /* 皇冠在图片里的高度占比约 0.232，让王冠底边正好落在树顶 12.0 处 */
+  var SWORD_H = 14.2, SWORD_TOP = 12.0 + 0.175 * SWORD_H, SWORD_Y = SWORD_TOP - SWORD_H / 2;
   function drawSword(){
     var st = window.__sword;
     if (!st || !st.ready) return;
