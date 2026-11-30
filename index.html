@@ -21,6 +21,40 @@
 <canvas id="cv"></canvas>
 <div class="credit">port of <a href="https://github.com/ZekangLi-Zico/Christmas-Tree" target="_blank" rel="noopener">ZekangLi-Zico / Christmas-Tree</a></div>
 <script>
+/* 背景水印：把那张手绘图（Sariel 字样 + 狐狸线条）去白底后当作背景层，颜色保持原图的青绿 */
+window.__art = (function(){
+  var artImg = new Image();
+  var state = {img: artImg, key: null, box: null};
+  artImg.onload = function(){
+    var aw = artImg.naturalWidth, ah = artImg.naturalHeight;
+    var c = document.createElement('canvas');
+    c.width = aw; c.height = ah;
+    var g = c.getContext('2d');
+    g.drawImage(artImg, 0, 0);
+    var imgData = g.getImageData(0, 0, aw, ah);
+    var d = imgData.data;
+    var minX = aw, minY = ah, maxX = -1, maxY = -1;
+    for (var i = 0; i < d.length; i += 4){
+      var m = Math.min(d[i], d[i + 1], d[i + 2]);
+      var a = Math.round(Math.max(0, Math.min(255, (250 - m) * 1.4)));
+      if (a <= 8){ d[i + 3] = 0; continue; }
+      d[i + 3] = a;
+      var p = i >> 2;
+      var px = p % aw, py = p / aw | 0;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    g.putImageData(imgData, 0, 0);
+    state.key = c;
+    state.box = {x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1};
+  };
+  artImg.src = 'sariel.jpg';
+  return state;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -330,6 +364,23 @@
     }
   }
 
+  function drawArt(){
+    var st = window.__art;
+    if (!st || !st.key || !st.box) return;
+    var b = st.box;
+    var w = SRC_W * 0.92;
+    var k = w / b.w;
+    var h = b.h * k;
+    var x = (SRC_W - w) / 2;
+    var y = SRC_H * 0.54 - h / 2;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.60;
+    ctx.drawImage(st.key, b.x, b.y, b.w, b.h,
+                  ox + x * scale, oy + y * scale, w * scale, h * scale);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   function render(){
     data.fill(0);
     /* 树、地面、空中星点：跟着场景一起转 */
@@ -344,6 +395,7 @@
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, cv.width, cv.height);
+    drawArt();
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(buf, ox, oy, SRC_W * scale, SRC_H * scale);
 
@@ -383,13 +435,16 @@
   }
 
   function drawText(){
-    var fs = 45 * scale;
+    var fs = 36 * scale;
     ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
     ctx.font = 'italic 400 ' + fs + 'px "Monotype Corsiva","Segoe Script","Apple Chancery","Brush Script MT",cursive';
-    var tx = ox + 40 * scale, ty = oy + (SRC_H / 3) * scale;
+    var tx = ox + 40 * scale;
+    var ty = oy + 0.085 * SRC_H * scale;
     ctx.fillText('Merry Christmas', tx, ty);
-    ctx.fillText('1942', tx, ty + fs * 1.22);
+    ctx.fillText('1942', tx, ty + fs * 1.24);
+    ctx.textAlign = 'left';
   }
 
   /* ============ 主循环 ============ */
