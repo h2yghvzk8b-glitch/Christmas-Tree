@@ -491,8 +491,8 @@ window.__corner = (function(){
     if (!st || !st.ready) return;
     /* 注意：ctx 已按 dpr 做过 setTransform，所以这里要用 CSS 像素坐标 */
     var W = window.innerWidth, H = window.innerHeight;
-    var h = H * 0.205, w = h * st.w / st.h;
-    var x = W * 0.905 - w, y = H * 0.915 - h;
+    var h = H * 0.172, w = h * st.w / st.h;
+    var x = W * 0.905 - w, y = H * 0.845 - h;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 1;
     ctx.drawImage(st.img, x, y, w, h);
