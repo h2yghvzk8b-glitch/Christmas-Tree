@@ -261,10 +261,10 @@ window.__corner = (function(){
         d = dx * dx + dy * dy + dz * dz;
         if (d > 1) { i--; continue; }
         t = Math.sqrt(d);                      /* 0=球心最亮  1=边缘最暗 */
-        var cr = 255;
-        var cg = Math.floor(238 - 70 * t);
-        var cb = Math.floor(158 - 110 * t);
-        if (t < 0.35){ cg = 246; cb = 205; }   /* 中心金白高光 */
+        var cr = Math.floor(46 + 36 * (1 - t));       /* 湖蓝：蓝绿为主，红很低 */
+        var cg = Math.floor(150 + 52 * (1 - t));
+        var cb = Math.floor(206 + 40 * (1 - t));
+        if (t < 0.35){ cr = 176; cg = 232; cb = 250; }  /* 中心青白高光 */
         x = cx + dx * rb;
         yy2 = y + dy * rb;
         z = cz + dz * rb;
