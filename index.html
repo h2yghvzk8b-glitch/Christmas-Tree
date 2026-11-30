@@ -426,7 +426,7 @@ window.__lion = (function(){
     var st = window.__art;
     if (!st || !st.key || !st.box) return;
     var b = st.box;
-    var k = Math.min((SRC_W * 0.74) / b.w, (SRC_H * 0.86) / b.h);
+    var k = Math.min((SRC_W * 0.98) / b.w, (SRC_H * 1.06) / b.h);
     var w = b.w * k, h = b.h * k;
     var x = (SRC_W - w) / 2;
     var y = SRC_H * 0.50 - h / 2;
