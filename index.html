@@ -527,7 +527,7 @@ window.__corner = (function(){
     var sc = Math.min(W / SRC_W, H / SRC_H);
     var offY = (H - SRC_H * sc) / 2;
     var wmMid = offY + 0.862 * SRC_H * sc;        /* 水印里 "Libra" 那行字的垂直中线 */
-    var h = H * 0.145, w = h * st.w / st.h;
+    var h = H * 0.115, w = h * st.w / st.h;
     var x = W * 0.945 - w, y = wmMid - h * 0.5;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 1;
