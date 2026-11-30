@@ -58,7 +58,7 @@ window.__art = (function(){
 /* 树顶金色小狮子：手绘图被拆成「狮头」与「周围星座小图案」两层，前者原位、后者向外扩散 */
 window.__lion = (function(){
   var body = new Image(), deco = new Image();
-  var st = {body: body, deco: deco, ax: 0.486, ay: 0.487, ready: false, n: 0};
+  var st = {body: body, deco: deco, ax: 0.465, ay: 0.564, ready: false, n: 0};
   function inc(){ st.n++; if (st.n >= 2) st.ready = true; }
   body.onload = inc; deco.onload = inc;
   body.onerror = function(){ st.body = null; };
@@ -342,7 +342,8 @@ window.__lion = (function(){
   var halfW = SRC_W / 2, halfH = SRC_H / 2;
 
   /* 树顶金色小狮子（图片层），中心放在树尖上方 */
-  var LION_Y = 12.80, LION_W = 3.9, DECO_SPREAD = 1.14;
+  /* 基准点 = 狮子嘴巴（图内 0.465, 0.564），放在树尖 12.0 处，让树尖正好顶到嘴 */
+  var LION_Y = 12.0, LION_W = 3.9, DECO_SPREAD = 1.14;
   function drawLion(){
     var st = window.__lion;
     if (!st || !st.ready || !st.body) return;
