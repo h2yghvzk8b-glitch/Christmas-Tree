@@ -243,6 +243,28 @@
           data[idx + 3] = 255;
         }
       }
+
+      /* 1px 点时补一层十字柔光，让轮廓更蓬松 */
+      if (s === 1){
+        var hr = rr * 0.42, hg = gg * 0.42, hb = bb * 0.42;
+        var ax = sx | 0, ay = sy | 0;
+        if (ax > 0 && ax < bw - 1 && ay > 0 && ay < bh - 1){
+          var i1 = ((ay - 1) * bw + ax) << 2, i2 = ((ay + 1) * bw + ax) << 2;
+          var i3 = (ay * bw + ax - 1) << 2,     i4 = (ay * bw + ax + 1) << 2;
+          if (data[i1]     < hr) data[i1]     = hr;
+          if (data[i2]     < hr) data[i2]     = hr;
+          if (data[i3]     < hr) data[i3]     = hr;
+          if (data[i4]     < hr) data[i4]     = hr;
+          if (data[i1 + 1] < hg) data[i1 + 1] = hg;
+          if (data[i2 + 1] < hg) data[i2 + 1] = hg;
+          if (data[i3 + 1] < hg) data[i3 + 1] = hg;
+          if (data[i4 + 1] < hg) data[i4 + 1] = hg;
+          if (data[i1 + 2] < hb) data[i1 + 2] = hb;
+          if (data[i2 + 2] < hb) data[i2 + 2] = hb;
+          if (data[i3 + 2] < hb) data[i3 + 2] = hb;
+          if (data[i4 + 2] < hb) data[i4 + 2] = hb;
+        }
+      }
     }
 
     bctx.putImageData(img, 0, 0);
