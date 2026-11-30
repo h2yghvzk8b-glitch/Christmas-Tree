@@ -55,6 +55,19 @@ window.__art = (function(){
 })();
 </script>
 <script>
+/* 树顶金色小狮子：手绘图被拆成「狮头」与「周围星座小图案」两层，前者原位、后者向外扩散 */
+window.__lion = (function(){
+  var body = new Image(), deco = new Image();
+  var st = {body: body, deco: deco, ax: 0.486, ay: 0.487, ready: false, n: 0};
+  function inc(){ st.n++; if (st.n >= 2) st.ready = true; }
+  body.onload = inc; deco.onload = inc;
+  body.onerror = function(){ st.body = null; };
+  body.src = 'lion_body.png';
+  deco.src = 'lion_deco.png';
+  return st;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -328,6 +341,32 @@ window.__art = (function(){
   var focal = SRC_H * 0.63;
   var halfW = SRC_W / 2, halfH = SRC_H / 2;
 
+  /* 树顶金色小狮子（图片层），中心放在树尖上方 */
+  var LION_Y = 12.80, LION_W = 3.9, DECO_SPREAD = 1.14;
+  function drawLion(){
+    var st = window.__lion;
+    if (!st || !st.ready || !st.body) return;
+    var yp = LION_Y * cosP - CAM_HEIGHT;
+    var zp = LION_Y * sinP + CAM_DIST;
+    if (zp <= 0.1) return;
+    var f = focal / zp;
+    var cx = halfW * kx;
+    var cy = (halfH - yp * f) * kx;
+    var wpx = LION_W * f * kx;
+    var hpx = wpx * st.body.height / st.body.width;
+    var ax = st.ax * wpx, ay = st.ay * hpx;
+
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.globalAlpha = 0.96;
+    bctx.drawImage(st.body, cx - ax, cy - ay, wpx, hpx);
+    /* 周围的小图案从同一中心按 DECO_SPREAD 放大 → 视觉上更散开 */
+    var dw = wpx * DECO_SPREAD;
+    var dh = wpx * DECO_SPREAD * st.deco.height / st.deco.width;
+    bctx.drawImage(st.deco, cx - st.ax * dw, cy - st.ay * dh, dw, dh);
+    bctx.globalAlpha = 1;
+    bctx.globalCompositeOperation = 'source-over';
+  }
+
   function drawPoints(arr, n, cosA, sinA, replace){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
@@ -424,11 +463,11 @@ window.__art = (function(){
     /* 树、地面、空中星点：跟着场景一起转 */
     drawPoints(P, N, Math.cos(angle), Math.sin(angle));
     /* 树顶狐狸头：薄片结构，固定正面朝外，否则转到侧面会变成一条线 */
-    drawPoints(PF, NF, 1, 0);
     /* 金色装饰球：盖在树点上，所以用覆盖写入 */
     drawPoints(PG, NG, Math.cos(angle), Math.sin(angle), true);
 
     bctx.putImageData(img, 0, 0);
+    drawLion();
 
     /* 合成：先清黑，再 1:1 贴回 */
     ctx.globalCompositeOperation = 'source-over';
