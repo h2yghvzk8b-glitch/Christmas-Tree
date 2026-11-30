@@ -238,8 +238,41 @@ window.__art = (function(){
     return pts;
   }
 
+  /* ============ 金色装饰球：挂在树体外层，可以盖住树点 ============ */
+  var ORNAMENT_COUNT = 30;
+  function genOrnamentPoints(){
+    var pts = [], i, k, cnt, h, y, rr, ang, cx, cz, rb, d, t, dx, dy, dz, x, yy2, z;
+    for (k = 0; k < ORNAMENT_COUNT; k++){
+      h = rand(0.06, 0.84);
+      y = TREE_HEIGHT * h + 0.2;
+      rr = Math.pow(1 - h, 1.1) * 4.05 + rand(-0.10, 0.16);
+      ang = rand(0, TAU);
+      cx = Math.cos(ang) * rr;
+      cz = Math.sin(ang) * rr;
+      rb = rand(0.14, 0.20);
+      cnt = 90 + (Math.random() * 60 | 0);
+      for (i = 0; i < cnt; i++){
+        dx = rand(-1, 1); dy = rand(-1, 1); dz = rand(-1, 1);
+        d = dx * dx + dy * dy + dz * dz;
+        if (d > 1) { i--; continue; }
+        t = Math.sqrt(d);                      /* 0=球心最亮  1=边缘最暗 */
+        var cr = 255;
+        var cg = Math.floor(238 - 70 * t);
+        var cb = Math.floor(158 - 110 * t);
+        if (t < 0.35){ cg = 246; cb = 205; }   /* 中心金白高光 */
+        x = cx + dx * rb;
+        yy2 = y + dy * rb;
+        z = cz + dz * rb;
+        pts.push(x, yy2, z, cr, cg, cb);
+      }
+    }
+    return pts;
+  }
+
   var P = [].concat(genTreePoints(), genGroundPoints(), genStarPoints());
   var N = P.length / 6;
+  var PG = genOrnamentPoints();
+  var NG = PG.length / 6;
   var PF = genFoxPoints();
   var NF = PF.length / 6;
 
@@ -295,7 +328,7 @@ window.__art = (function(){
   var focal = SRC_H * 0.63;
   var halfW = SRC_W / 2, halfH = SRC_H / 2;
 
-  function drawPoints(arr, n, cosA, sinA){
+  function drawPoints(arr, n, cosA, sinA, replace){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
     for (i = 0, j = 0; i < n; i++, j += 6){
@@ -329,13 +362,18 @@ window.__art = (function(){
       if (y1 > bh) y1 = bh;
 
       var rr = r * dim, gg = g * dim, bb = b * dim;
+      var ii;
       for (var yy = y0; yy < y1; yy++){
         var row = yy * bw;
         for (var xx = x0; xx < x1; xx++){
           idx = (row + xx) << 2;
-          if (data[idx]     < rr) data[idx]     = rr;     /* 逐通道取最大值：堆叠不糊、不偏色 */
-          if (data[idx + 1] < gg) data[idx + 1] = gg;
-          if (data[idx + 2] < bb) data[idx + 2] = bb;
+          if (replace){
+            data[idx] = rr; data[idx + 1] = gg; data[idx + 2] = bb;
+          } else {
+            if (data[idx]     < rr) data[idx]     = rr;     /* 逐通道取最大值：堆叠不糊、不偏色 */
+            if (data[idx + 1] < gg) data[idx + 1] = gg;
+            if (data[idx + 2] < bb) data[idx + 2] = bb;
+          }
           data[idx + 3] = 255;
         }
       }
@@ -374,7 +412,7 @@ window.__art = (function(){
     var x = (SRC_W - w) / 2;
     var y = SRC_H * 0.54 - h / 2;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.60;
+    ctx.globalAlpha = 0.82;
     ctx.drawImage(st.key, b.x, b.y, b.w, b.h,
                   ox + x * scale, oy + y * scale, w * scale, h * scale);
     ctx.globalAlpha = 1;
@@ -387,6 +425,8 @@ window.__art = (function(){
     drawPoints(P, N, Math.cos(angle), Math.sin(angle));
     /* 树顶狐狸头：薄片结构，固定正面朝外，否则转到侧面会变成一条线 */
     drawPoints(PF, NF, 1, 0);
+    /* 金色装饰球：盖在树点上，所以用覆盖写入 */
+    drawPoints(PG, NG, Math.cos(angle), Math.sin(angle), true);
 
     bctx.putImageData(img, 0, 0);
 
