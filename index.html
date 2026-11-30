@@ -64,15 +64,14 @@
 
       mb = 1 - Math.abs(h - 0.55) * 1.5;
       if (mb < 0.15) mb = 0.15;
-      g = 155 + Math.floor(90 * mb);
-      b = 185 + Math.floor(70 * mb);
-      cg = Math.min(255, g + Math.floor(rand(-15, 20)));
-      cb = Math.min(255, b + Math.floor(rand(-15, 35)));
-      if (Math.random() < 0.08){
-        cg = 255 - Math.floor(rand(0, 35));
-        cb = 230 + Math.floor(rand(0, 25));
+      /* 冰蓝白：蓝通道拉满、绿次之、红压低 → 冷白光 */
+      cg = Math.min(255, 200 + Math.floor(48 * mb) + Math.floor(rand(-12, 16)));
+      cb = Math.min(255, 238 + Math.floor(14 * mb) + Math.floor(rand(-8, 10)));
+      var cr = Math.min(255, 148 + Math.floor(34 * mb) + Math.floor(rand(-10, 24)));
+      if (Math.random() < 0.08){          /* 点缀更亮的冷白小灯 */
+        cr = 228; cg = 246; cb = 255;
       }
-      pts.push(x, y, z, 255, cg, cb);
+      pts.push(x, y, z, cr, cg, cb);
     }
 
     var fillN = TREE_POINTS - spiralN;
@@ -87,7 +86,7 @@
       angle = Math.random() * TAU;
       x = Math.cos(angle) * r + rand(-0.08, 0.08);
       z = Math.sin(angle) * r + rand(-0.08, 0.08);
-      pts.push(x, y, z, 255, Math.floor(rand(165, 226)), Math.floor(rand(190, 251)));
+      pts.push(x, y, z, Math.floor(rand(132, 178)), Math.floor(rand(198, 238)), Math.floor(rand(232, 256)));
     }
     return pts;
   }
@@ -132,11 +131,11 @@
         var wz = rand(-0.18, 0.18);
         var dist = Math.sqrt(x * x + y * y);
         var factor = Math.max(0.35, 1.15 - 0.5 * dist);
-        var g = Math.floor(130 * factor + 80);
-        var b = Math.floor(190 * factor + 70);
-        g = Math.max(120, Math.min(255, g));
-        b = Math.max(120, Math.min(255, b));
-        pts.push(wx, wy, wz, 255, g, b);
+        /* 冰蓝爱心：中心偏冷白，边缘偏青蓝 */
+        var r2 = Math.floor(70 * factor + 96);
+        var g = Math.floor(58 * factor + 186);
+        var b = 255;
+        pts.push(wx, wy, wz, r2, g, b);
       }
     }
     return pts;
