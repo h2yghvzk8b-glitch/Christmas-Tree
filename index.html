@@ -432,7 +432,7 @@ window.__crown = (function(){
   }
 
   /* 树顶皇冠：底边坐在树尖上，正面朝外 */
-  var CROWN_W = 2.75, CROWN_BASE_Y = 11.85;
+  var CROWN_W = 2.45, CROWN_BASE_Y = 11.85;
   function drawCrownTop(){
     var st = window.__crown;
     if (!st || !st.ready) return;
@@ -447,9 +447,11 @@ window.__crown = (function(){
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.drawImage(st.img, cx - wpx / 2, cy - hpx, wpx, hpx);
-    /* 线稿偏细，叠一层轻发光让它浮起来 */
+    /* 线稿偏细，叠两层轻发光让它更亮更浮 */
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx, wpx, hpx);
+    ctx.globalAlpha = 0.35;
     ctx.drawImage(st.img, cx - wpx / 2, cy - hpx, wpx, hpx);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
