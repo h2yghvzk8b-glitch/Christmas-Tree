@@ -103,7 +103,7 @@ window.__wm = (function(){
   img.onload = function(){
     st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
   };
-  img.src = 'skull_wm_white.png';
+  img.src = 'rose_wm.png';
   return st;
 })();
 </script>
@@ -498,9 +498,9 @@ window.__wm = (function(){
   function drawWatermark(){
     var st = window.__wm;
     if (!st || !st.ready) return;
-    var Hh = bh * 1.12, Ww = Hh * st.w / st.h;
+    var Ww = bw * 0.94, Hh = Ww * st.h / st.w;
     bctx.globalCompositeOperation = 'source-over';
-    bctx.globalAlpha = 0.30;
+    bctx.globalAlpha = 0.42;
     bctx.drawImage(st.img, (bw - Ww) / 2, (bh - Hh) / 2, Ww, Hh);
     bctx.globalAlpha = 1;
   }
