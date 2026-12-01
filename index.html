@@ -293,10 +293,10 @@ window.__sword = (function(){
         d = dx * dx + dy * dy + dz * dz;
         if (d > 1) { i--; continue; }
         t = Math.sqrt(d);                      /* 0=球心最亮  1=边缘最暗 */
-        var cr = Math.floor(28 + 30 * (1 - t));        /* 翠绿：绿色为主，红蓝很低 */
-        var cg = Math.floor(158 + 52 * (1 - t));
-        var cb = Math.floor(86 + 60 * (1 - t));
-        if (t < 0.35){ cr = 196; cg = 255; cb = 214; }  /* 中心浅绿白高光 */
+        var cr = Math.floor(14 + 20 * (1 - t));        /* 压暗的墨绿，不抢树身 */
+        var cg = Math.floor(96 + 38 * (1 - t));
+        var cb = Math.floor(52 + 38 * (1 - t));
+        if (t < 0.2){ cr = 132; cg = 190; cb = 146; }  /* 高光也收小收暗 */
         x = cx + dx * rb;
         yy2 = y + dy * rb;
         z = cz + dz * rb;
