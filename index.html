@@ -96,6 +96,19 @@ window.__sword2 = (function(){
 })();
 </script>
 <script>
+/* 背景水印：手绘骷髅剑徽（淡金线稿，垫在剑/王冠/树之后） */
+window.__wm = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'skull_wm.png';
+  return st;
+})();
+</script>
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -116,8 +129,7 @@ window.__sword2 = (function(){
 
   function rand(a, b){ return a + Math.random() * (b - a); }
 
-  /* ============ 点云：树的螺旋灯带 + 蓬松填充 ============ */
-  /* 树身渐变系数：h=0 树底（土黄最深）→ h≈0.85 以上完全恢复明黄，过渡拉长更自然 */
+  /* ============ 点云：树的螺旋灯带 + 蓬松填充 ============ */  /* 树身渐变系数：h=0 树底（土黄最深）→ h≈0.85 以上完全恢复明黄，过渡拉长更自然 */
   function gradientMix(h){
     var m = h < 0.85 ? (0.85 - h) / 0.85 : 0;
     return m * m * m * (m * (m * 6 - 15) + 10);   /* smootherstep，中段更柔和 */
@@ -482,6 +494,17 @@ window.__sword2 = (function(){
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* 背景水印：手绘骷髅剑徽，整幅铺在最后面（剑、王冠、树的下面） */
+  function drawWatermark(){
+    var st = window.__wm;
+    if (!st || !st.ready) return;
+    var Hh = bh * 1.06, Ww = Hh * st.w / st.h;
+    bctx.globalCompositeOperation = 'source-over';
+    bctx.globalAlpha = 0.26;
+    bctx.drawImage(st.img, (bw - Ww) / 2, (bh - Hh) / 2, Ww, Hh);
+    bctx.globalAlpha = 1;
+  }
+
   /* 树中间的手绘剑：竖立在树轴心，画在粒子下层 */
   var SWORD2_H = 9.6, SWORD2_TOP = 11.4, SWORD2_Y = SWORD2_TOP - SWORD2_H / 2;
   function drawSword2(){
@@ -645,6 +668,7 @@ window.__sword2 = (function(){
     bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 1;
     bctx.clearRect(0, 0, bw, bh);
+    drawWatermark();
     drawSword2();
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
