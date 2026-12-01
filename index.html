@@ -93,6 +93,12 @@ window.__sword = (function(){
   function rand(a, b){ return a + Math.random() * (b - a); }
 
   /* ============ 点云：树的螺旋灯带 + 蓬松填充 ============ */
+  /* 树身渐变系数：h=0 树底（土黄最深）→ h≈0.62 以上完全恢复明黄 */
+  function gradientMix(h){
+    var m = h < 0.62 ? (0.62 - h) / 0.62 : 0;
+    return m * m * (3 - 2 * m);   /* 平滑过渡 */
+  }
+
   function genTreePoints(){
     var pts = [];
     var loops = 9;
@@ -119,8 +125,15 @@ window.__sword = (function(){
       cg = Math.min(255, 168 + Math.floor(34 * mb) + Math.floor(rand(-14, 16)));
       cb = Math.min(255, 46 + Math.floor(24 * mb) + Math.floor(rand(-12, 14)));
       var cr = Math.min(255, 246 + Math.floor(9 * mb) + Math.floor(rand(-10, 9)));
-      if (Math.random() < 0.08){          /* 点缀更亮的暖白小灯 */
+      if (Math.random() < 0.08 && h > 0.45){   /* 点缀更亮的暖白小灯，只留上部 */
         cr = 255; cg = 246; cb = 214;
+      }
+      /* 渐变：上部保持明黄，往下过渡到更深的土黄 */
+      var gm = gradientMix(h);
+      if (gm > 0){
+        cr = Math.round(cr * (1 - gm) + 196 * gm);
+        cg = Math.round(cg * (1 - gm) + 118 * gm);
+        cb = Math.round(cb * (1 - gm) + 26 * gm);
       }
       pts.push(x, y, z, cr, cg, cb);
     }
@@ -137,7 +150,14 @@ window.__sword = (function(){
       angle = Math.random() * TAU;
       x = Math.cos(angle) * r + rand(-0.08, 0.08);
       z = Math.sin(angle) * r + rand(-0.08, 0.08);
-      pts.push(x, y, z, Math.floor(rand(214, 242)), Math.floor(rand(132, 178)), Math.floor(rand(32, 70)));
+      var fr = Math.floor(rand(214, 242)), fg = Math.floor(rand(132, 178)), fb = Math.floor(rand(32, 70));
+      var gm2 = gradientMix(h);
+      if (gm2 > 0){
+        fr = Math.round(fr * (1 - gm2) + 176 * gm2);
+        fg = Math.round(fg * (1 - gm2) + 104 * gm2);
+        fb = Math.round(fb * (1 - gm2) + 22 * gm2);
+      }
+      pts.push(x, y, z, fr, fg, fb);
     }
     return pts;
   }
