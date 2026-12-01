@@ -93,10 +93,10 @@ window.__sword = (function(){
   function rand(a, b){ return a + Math.random() * (b - a); }
 
   /* ============ 点云：树的螺旋灯带 + 蓬松填充 ============ */
-  /* 树身渐变系数：h=0 树底（土黄最深）→ h≈0.62 以上完全恢复明黄 */
+  /* 树身渐变系数：h=0 树底（土黄最深）→ h≈0.85 以上完全恢复明黄，过渡拉长更自然 */
   function gradientMix(h){
-    var m = h < 0.62 ? (0.62 - h) / 0.62 : 0;
-    return m * m * (3 - 2 * m);   /* 平滑过渡 */
+    var m = h < 0.85 ? (0.85 - h) / 0.85 : 0;
+    return m * m * m * (m * (m * 6 - 15) + 10);   /* smootherstep，中段更柔和 */
   }
 
   function genTreePoints(){
