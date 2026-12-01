@@ -159,6 +159,11 @@ window.__sword2 = (function(){
         cg = Math.round(cg * (1 - gm) + 118 * gm);
         cb = Math.round(cb * (1 - gm) + 26 * gm);
       }
+      /* 上端压暗：越靠树尖越收，避免螺旋线叠成一片白 */
+      var tk = (h - 0.5) / 0.5; if (tk < 0) tk = 0; if (tk > 1) tk = 1;
+      tk = tk * tk * (3 - 2 * tk);
+      var td = 1 - 0.30 * tk;
+      cr = Math.round(cr * td); cg = Math.round(cg * td); cb = Math.round(cb * td);
       pts.push(x, y, z, cr, cg, cb);
     }
 
@@ -485,7 +490,13 @@ window.__sword2 = (function(){
     bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 0.92;
     bctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
+    /* 上端（剑柄）提亮 */
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.globalAlpha = 0.14;
+    bctx.drawImage(st.img, 0, 0, st.img.width, st.img.height * 0.34,
+                   cx - wpx / 2, cy - hpx / 2, wpx, hpx * 0.34);
     bctx.globalAlpha = 1;
+    bctx.globalCompositeOperation = 'source-over';
   }
 
   function drawPoints(arr, n, cosA, sinA, replace){
