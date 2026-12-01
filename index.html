@@ -163,6 +163,9 @@ window.__sword2 = (function(){
       var tk = (h - 0.5) / 0.5; if (tk < 0) tk = 0; if (tk > 1) tk = 1;
       tk = tk * tk * (3 - 2 * tk);
       var td = 1 - 0.30 * tk;
+      /* 中段再压一档：树腰一带灯带最密、最扎眼 */
+      var mm = Math.exp(-Math.pow((h - 0.52) / 0.20, 2)) * 0.26;
+      td *= (1 - mm);
       cr = Math.round(cr * td); cg = Math.round(cg * td); cb = Math.round(cb * td);
       pts.push(x, y, z, cr, cg, cb);
     }
@@ -185,6 +188,11 @@ window.__sword2 = (function(){
         fr = Math.round(fr * (1 - gm2) + 176 * gm2);
         fg = Math.round(fg * (1 - gm2) + 104 * gm2);
         fb = Math.round(fb * (1 - gm2) + 22 * gm2);
+      }
+      var mm2 = Math.exp(-Math.pow((h - 0.52) / 0.22, 2)) * 0.18;
+      if (mm2 > 0.01){
+        var k2 = 1 - mm2;
+        fr = Math.round(fr * k2); fg = Math.round(fg * k2); fb = Math.round(fb * k2);
       }
       pts.push(x, y, z, fr, fg, fb);
     }
