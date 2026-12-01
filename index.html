@@ -521,10 +521,15 @@ window.__wm2 = (function(){
   function drawWatermark2(){
     var s2 = window.__wm2;
     if (!s2 || !s2.ready) return;
-    var H2 = bh * 0.78, W2 = H2 * s2.w / s2.h;
+    var H2 = bh * 0.95, W2 = H2 * s2.w / s2.h;
     bctx.globalCompositeOperation = 'source-over';
-    bctx.globalAlpha = 0.50;
+    bctx.globalAlpha = 0.72;
     bctx.drawImage(s2.img, (bw - W2) / 2, (bh - H2) / 2, W2, H2);
+    /* 再叠一层提亮，让金色光芒更透 */
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.globalAlpha = 0.22;
+    bctx.drawImage(s2.img, (bw - W2) / 2, (bh - H2) / 2, W2, H2);
+    bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 1;
   }
 
