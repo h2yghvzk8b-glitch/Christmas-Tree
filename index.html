@@ -698,7 +698,7 @@ window.__wm2 = (function(){
     bctx.clearRect(0, 0, bw, bh);
     drawWatermark();
     drawSword2();
-    drawWatermark2();          /* 在剑与树之间：盖住剑、被粒子压住 */
+    /* 日月星徽水印已按需求去掉 */
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
