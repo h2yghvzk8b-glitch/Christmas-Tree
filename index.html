@@ -498,7 +498,7 @@ window.__wm = (function(){
   function drawWatermark(){
     var st = window.__wm;
     if (!st || !st.ready) return;
-    var Hh = bh * 0.96, Ww = Hh * st.w / st.h;
+    var Hh = bh * 1.12, Ww = Hh * st.w / st.h;
     bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 0.30;
     bctx.drawImage(st.img, (bw - Ww) / 2, (bh - Hh) / 2, Ww, Hh);
