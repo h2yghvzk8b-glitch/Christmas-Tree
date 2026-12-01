@@ -84,6 +84,18 @@ window.__crown = (function(){
 })();
 </script>
 <script>
+/* 树中间的手绘剑：去掉纸白后只剩彩色线条（金护手 / 银刃 / 红宝石） */
+window.__sword2 = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'sword_line.png';
+  return st;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -457,6 +469,25 @@ window.__crown = (function(){
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* 树中间的手绘剑：竖立在树轴心，画在粒子下层 */
+  var SWORD2_H = 11.4, SWORD2_TOP = 11.6, SWORD2_Y = SWORD2_TOP - SWORD2_H / 2;
+  function drawSword2(){
+    var st = window.__sword2;
+    if (!st || !st.ready) return;
+    var yp = SWORD2_Y * cosP - CAM_HEIGHT;
+    var zp = SWORD2_Y * sinP + CAM_DIST;
+    if (zp <= 0.1) return;
+    var f = focal / zp;
+    var cx = halfW * kx;
+    var cy = (halfH - yp * f) * kx;
+    var hpx = SWORD2_H * f * kx;
+    var wpx = hpx * st.w / st.h;
+    bctx.globalCompositeOperation = 'source-over';
+    bctx.globalAlpha = 0.92;
+    bctx.drawImage(st.img, cx - wpx / 2, cy - hpx / 2, wpx, hpx);
+    bctx.globalAlpha = 1;
+  }
+
   function drawPoints(arr, n, cosA, sinA, replace){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
@@ -595,6 +626,7 @@ window.__crown = (function(){
     bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 1;
     bctx.clearRect(0, 0, bw, bh);
+    drawSword2();
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
