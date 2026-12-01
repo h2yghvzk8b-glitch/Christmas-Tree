@@ -528,13 +528,12 @@ window.__sword = (function(){
     /* 金色装饰球：盖在树点上，所以用覆盖写入 */
     drawPoints(PG, NG, Math.cos(angle), Math.sin(angle), true);
 
-    /* 粒子先存到独立图层，方便把剑垫在它下面 */
+    /* 粒子先存到独立图层（王冠剑已按需求去掉，不再叠加） */
     pctx.putImageData(img, 0, 0);
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
     bctx.globalAlpha = 1;
     bctx.clearRect(0, 0, bw, bh);
-    drawSword();
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
