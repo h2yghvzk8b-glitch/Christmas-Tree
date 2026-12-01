@@ -21,7 +21,7 @@
 <canvas id="cv"></canvas>
 <div class="credit">port of <a href="https://github.com/ZekangLi-Zico/Christmas-Tree" target="_blank" rel="noopener">ZekangLi-Zico / Christmas-Tree</a></div>
 <script>
-/* 背景水印：粉红色的天秤 · 玫瑰 · Libra 徽记（已预处理为透明底、统一粉红） */
+/* 背景水印：金黄色复古徽记（鸢尾花边框 + 短剑），从纸面纹理里按色度提纯 */
 window.__art = (function(){
   var artImg = new Image();
   var state = {img: artImg, key: null, box: null};
@@ -30,7 +30,7 @@ window.__art = (function(){
     state.key = artImg;
     state.box = {x: 0, y: 0, w: aw, h: ah};
   };
-  artImg.src = 'libra_bg.png';
+  artImg.src = 'art_gold.png';
   return state;
 })();
 </script>
@@ -546,25 +546,28 @@ window.__crown = (function(){
     if (!st || !st.key || !st.box) return;
     if (!artMask) buildArtMask();
     var b = st.box;
-    var k = Math.min((SRC_W * 0.98) / b.w, (SRC_H * 1.06) / b.h);
+    /* 铺满整张画布：取较大的缩放比（cover），多的部分裁掉 */
+    var k = Math.max((SRC_W * 1.02) / b.w, (SRC_H * 1.02) / b.h);
     var w = b.w * k, h = b.h * k;
     var x = (SRC_W - w) / 2;
-    var y = SRC_H * 0.50 - h / 2;
+    var y = SRC_H * 0.52 - h / 2;
 
     /* 离屏：画水印 → 径向擦除中心 */
     artX.globalCompositeOperation = 'source-over';
     artX.globalAlpha = 1;
     artX.setTransform(dpr, 0, 0, dpr, 0, 0);
     artX.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+    artX.filter = 'blur(1.5px)';      /* 稍微虚化，往后推一层 */
     artX.drawImage(st.key, b.x, b.y, b.w, b.h,
                    ox + x * scale, oy + y * scale, w * scale, h * scale);
+    artX.filter = 'none';
     artX.globalCompositeOperation = 'destination-out';
     artX.fillStyle = artMask;
     artX.fillRect(0, 0, cv.width / dpr, cv.height / dpr);
 
     /* 叠回主画布（发光） */
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.46;
+    ctx.globalAlpha = 0.34;
     ctx.drawImage(artCv, 0, 0, cv.width / dpr, cv.height / dpr);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
