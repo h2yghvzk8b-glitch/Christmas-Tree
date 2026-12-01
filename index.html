@@ -96,7 +96,7 @@ window.__sword2 = (function(){
 })();
 </script>
 <script>
-/* 背景水印：手绘骷髅剑徽（淡金线稿，垫在剑/王冠/树之后） */
+/* 背景水印：玫瑰 + 手写体（横向铺满，垫在剑/王冠/树之后） */
 window.__wm = (function(){
   var img = new Image();
   var st = {img: img, w: 0, h: 0, ready: false};
@@ -107,6 +107,17 @@ window.__wm = (function(){
   return st;
 })();
 </script>
+<script>
+/* 第二层水印：日月星徽 */
+window.__wm2 = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'sun_wm.png';
+  return st;
+})();
 </script>
 <script>
 (function(){
@@ -497,11 +508,23 @@ window.__wm = (function(){
   /* 背景水印：手绘骷髅剑徽，整幅铺在最后面（剑、王冠、树的下面） */
   function drawWatermark(){
     var st = window.__wm;
-    if (!st || !st.ready) return;
-    var Ww = bw * 0.94, Hh = Ww * st.h / st.w;
+    if (st && st.ready){
+      var Ww = bw * 0.94, Hh = Ww * st.h / st.w;
+      bctx.globalCompositeOperation = 'source-over';
+      bctx.globalAlpha = 0.42;
+      bctx.drawImage(st.img, (bw - Ww) / 2, (bh - Hh) / 2, Ww, Hh);
+      bctx.globalAlpha = 1;
+    }
+  }
+
+  /* 第二层水印：日月星徽，垫在剑之上、树粒子之下 */
+  function drawWatermark2(){
+    var s2 = window.__wm2;
+    if (!s2 || !s2.ready) return;
+    var H2 = bh * 0.78, W2 = H2 * s2.w / s2.h;
     bctx.globalCompositeOperation = 'source-over';
-    bctx.globalAlpha = 0.42;
-    bctx.drawImage(st.img, (bw - Ww) / 2, (bh - Hh) / 2, Ww, Hh);
+    bctx.globalAlpha = 0.50;
+    bctx.drawImage(s2.img, (bw - W2) / 2, (bh - H2) / 2, W2, H2);
     bctx.globalAlpha = 1;
   }
 
@@ -670,6 +693,7 @@ window.__wm = (function(){
     bctx.clearRect(0, 0, bw, bh);
     drawWatermark();
     drawSword2();
+    drawWatermark2();          /* 在剑与树之间：盖住剑、被粒子压住 */
     bctx.globalCompositeOperation = 'lighter';
     bctx.drawImage(pCv, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
