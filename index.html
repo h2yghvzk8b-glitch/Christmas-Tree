@@ -72,6 +72,18 @@ window.__sword = (function(){
 })();
 </script>
 <script>
+/* 树顶红天鹅绒皇冠 */
+window.__crown = (function(){
+  var img = new Image();
+  var st = {img: img, w: 0, h: 0, ready: false};
+  img.onload = function(){
+    st.w = img.naturalWidth; st.h = img.naturalHeight; st.ready = true;
+  };
+  img.src = 'crown.png';
+  return st;
+})();
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -419,6 +431,24 @@ window.__sword = (function(){
     bctx.globalAlpha = 1;
   }
 
+  /* 树顶皇冠：底边坐在树尖上，正面朝外 */
+  var CROWN_W = 3.4, CROWN_BASE_Y = 11.85;
+  function drawCrownTop(){
+    var st = window.__crown;
+    if (!st || !st.ready) return;
+    var yp = CROWN_BASE_Y * cosP - CAM_HEIGHT;
+    var zp = CROWN_BASE_Y * sinP + CAM_DIST;
+    if (zp <= 0.1) return;
+    var f = focal / zp;
+    var cx = ox + (SRC_W / 2) * scale;
+    var cy = oy + (SRC_H / 2 - yp * f) * scale;
+    var wpx = CROWN_W * f * scale;
+    var hpx = wpx * st.h / st.w;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(st.img, cx - wpx / 2, cy - hpx, wpx, hpx);
+  }
+
   function drawPoints(arr, n, cosA, sinA, replace){
     var i, j, x, y, z, xz, zz, yp, zp, f, sx, sy, s, idx, r, g, b, dim;
 
@@ -578,6 +608,7 @@ window.__sword = (function(){
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
+    drawCrownTop();
     drawSnow();
     drawCorner();
     drawText();
